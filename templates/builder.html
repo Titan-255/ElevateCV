@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder Workspace</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Georgia&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/builder.css') }}">
+    <!-- Dependencies for drag & drop, pdf, confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body class="builder-page">
+
+    <nav class="builder-nav">
+        <a href="/" style="text-decoration:none; color:inherit; font-weight:800; font-size:1.4rem; display:flex; align-items:center; gap:10px;">
+            <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="ElevateCV Logo" style="height:35px; width:35px; object-fit:contain; border-radius:8px;">
+            <span style="background: linear-gradient(90deg, #ff4081, #d500f9); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">ElevateCV</span>
+        </a>
+        <div class="nav-actions">
+            <select id="templateSelector" class="form-control" style="width: auto;">
+                <option value="template-modern">Modern Minimal</option>
+                <option value="template-corporate">Corporate Professional</option>
+                <option value="template-creative">Creative Portfolio</option>
+            </select>
+            <button class="btn btn-outline" style="padding: 8px 15px; font-size:1rem; border-color: #333; color: #333;" id="saveBtn">
+                <i class="fa-solid fa-save"></i> Save
+            </button>
+            <button class="btn btn-primary" style="padding: 8px 15px; font-size:1rem;" id="exportPdfBtn">
+                <i class="fa-solid fa-download"></i> PDF
+            </button>
+            <button class="btn theme-toggle" style="position:static; width:40px; height:40px; box-shadow:none; background:#333;" id="themeToggleBuilder">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="builder-layout">
+        <!-- Sidebar Input Area -->
+        <div class="sidebar">
+            <div class="gamification-panel">
+                <div class="level-header">
+                    <span style="font-weight: 700; font-size: 1.1rem;">Career Meter</span>
+                    <span class="level-badge" id="levelBadge">Level 1</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="score-meter" id="scoreText">0% Complete - Beginner</div>
+                
+                <div class="achievements" id="achievementsBox">
+                    <div class="achievement-icon" title="Profile Starter" id="badge-profile"><i class="fa-solid fa-user"></i></div>
+                    <div class="achievement-icon" title="Education Added" id="badge-edu"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <div class="achievement-icon" title="Skill Master" id="badge-skills"><i class="fa-solid fa-bolt"></i></div>
+                    <div class="achievement-icon" title="Project Builder" id="badge-projects"><i class="fa-solid fa-hammer"></i></div>
+                    <div class="achievement-icon" title="Experience Pro" id="badge-exp"><i class="fa-solid fa-briefcase"></i></div>
+                </div>
+            </div>
+
+            <div class="tips-panel" id="tipsPanel">
+                <i class="fa-solid fa-lightbulb" style="color:#ffb300"></i> <span id="tipText">Tip: Fill out your Personal Info to get started.</span>
+            </div>
+
+            <div id="sectionsList">
+                <!-- Data sections are injected/managed by JS here and made Sortable -->
+                <div class="section-card" data-section="personal">
+                    <div class="section-header">
+                        <span><i class="fa-solid fa-user"></i> Personal Info</span>
+                        <i class="fa-solid fa-grip-vertical" style="cursor:grab; color:#ccc;"></i>
+                    </div>
+                    <div class="section-body">
+                        <input type="text" class="form-control form-group" id="pi-name" placeholder="Full Name" oninput="updateResume()">
+                        <input type="email" class="form-control form-group" id="pi-email" placeholder="Email" oninput="updateResume()">
+                        <input type="text" class="form-control form-group" id="pi-phone" placeholder="Phone" oninput="updateResume()">
+                        <input type="text" class="form-control form-group" id="pi-location" placeholder="Location" oninput="updateResume()">
+                        <textarea class="form-control form-group" id="pi-summary" placeholder="Professional Summary" rows="3" oninput="updateResume()"></textarea>
+                    </div>
+                </div>
+
+                <div class="section-card" data-section="education">
+                    <div class="section-header">
+                        <span><i class="fa-solid fa-graduation-cap"></i> Education</span>
+                        <i class="fa-solid fa-grip-vertical" style="cursor:grab; color:#ccc;"></i>
+                    </div>
+                    <div class="section-body" id="edu-container">
+                        <!-- Dynamic edu fields -->
+                    </div>
+                    <button class="add-btn" onclick="addEducation()"><i class="fa-solid fa-plus"></i> Add Education</button>
+                </div>
+
+                <div class="section-card" data-section="skills">
+                    <div class="section-header">
+                        <span><i class="fa-solid fa-bolt"></i> Skills</span>
+                        <i class="fa-solid fa-grip-vertical" style="cursor:grab; color:#ccc;"></i>
+                    </div>
+                    <div class="section-body">
+                        <textarea class="form-control form-group" id="skills-input" placeholder="e.g. JavaScript, Python, Communication (comma separated)" rows="3" oninput="updateResume()"></textarea>
+                    </div>
+                </div>
+
+                <div class="section-card" data-section="projects">
+                    <div class="section-header">
+                        <span><i class="fa-solid fa-hammer"></i> Projects</span>
+                        <i class="fa-solid fa-grip-vertical" style="cursor:grab; color:#ccc;"></i>
+                    </div>
+                    <div class="section-body" id="proj-container">
+                        <!-- Dynamic proj fields -->
+                    </div>
+                    <button class="add-btn" onclick="addProject()"><i class="fa-solid fa-plus"></i> Add Project</button>
+                </div>
+
+                <div class="section-card" data-section="experience">
+                    <div class="section-header">
+                        <span><i class="fa-solid fa-briefcase"></i> Experience</span>
+                        <i class="fa-solid fa-grip-vertical" style="cursor:grab; color:#ccc;"></i>
+                    </div>
+                    <div class="section-body" id="exp-container">
+                        <!-- Dynamic exp fields -->
+                    </div>
+                    <button class="add-btn" onclick="addExperience()"><i class="fa-solid fa-plus"></i> Add Experience</button>
+                </div>
+
+                <div class="section-card" data-section="certifications">
+                    <div class="section-header">
+                        <span><i class="fa-solid fa-award"></i> Certifications</span>
+                        <i class="fa-solid fa-grip-vertical" style="cursor:grab; color:#ccc;"></i>
+                    </div>
+                    <div class="section-body" id="cert-container">
+                        <!-- Dynamic cert fields -->
+                    </div>
+                    <button class="add-btn" onclick="addCertification()"><i class="fa-solid fa-plus"></i> Add Certification</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Live Preview Area -->
+        <div class="preview-area">
+            <div class="resume-document template-modern" id="resumeDocument">
+                <!-- Preview generated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration Modal -->
+    <div class="modal-overlay" id="levelUpModal">
+        <div class="modal-content">
+            <h2>🎉 Level Up!</h2>
+            <p id="levelUpText">You unlocked a new level!</p>
+            <button class="btn-close-modal" onclick="closeModal()">Continue Building</button>
+        </div>
+    </div>
+
+    <!-- Autosave Toast -->
+    <div class="autosave-toast" id="autosaveToast">
+        <i class="fa-solid fa-check-circle"></i> Resume autosaved
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

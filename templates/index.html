@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder - Stop Guessing, Start Building</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="ElevateCV Logo" class="app-logo">
+            <span class="app-name">ElevateCV</span>
+        </div>
+    </header>
+
+    <ul class="bg-bubbles">
+        <li></li><li></li><li></li><li></li><li></li>
+        <li></li><li></li><li></li><li></li><li></li>
+    </ul>
+
+    <div class="container hero">
+        <h1>STOP GUESSING. START BUILDING YOUR CAREER.</h1>
+        <p>Turn your skills into a powerful professional resume. Create stunning, modern, and effective resumes in minutes with our Gamified AI-Style Guidance.</p>
+
+        <div class="feature-badges">
+            <div class="badge"><i class="fa-solid fa-check"></i> No Experience Required</div>
+            <div class="badge"><i class="fa-solid fa-check"></i> AI Style Guidance</div>
+            <div class="badge"><i class="fa-solid fa-check"></i> Instant Resume Download</div>
+        </div>
+
+        <div class="btn-group">
+            <a href="/builder" class="btn btn-primary">Start Building Resume</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2 style="text-align: center; margin-bottom: 40px;">Who Can Use This?</h2>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                <h3>Students</h3>
+                <p>Build internship-ready resumes</p>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fa-solid fa-briefcase"></i></div>
+                <h3>Job Seekers</h3>
+                <p>Professional job resumes</p>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fa-solid fa-laptop-code"></i></div>
+                <h3>Freelancers</h3>
+                <p>Portfolio-style resumes</p>
+            </div>
+        </div>
+    </div>
+
+    <button class="theme-toggle" id="themeToggle">
+        <i class="fa-solid fa-moon"></i>
+    </button>
+
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            themeToggle.querySelector('i').classList.toggle('fa-sun');
+            themeToggle.querySelector('i').classList.toggle('fa-moon');
+        });
+    </script>
+</body>
+</html>
